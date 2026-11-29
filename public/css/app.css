@@ -602,3 +602,19 @@ a.unit:hover { border-color: var(--line-2); transform: translateY(-2px); box-sha
 :root[data-theme="dark"] .btn-primary, :root[data-theme="dark"] .opt.right .key, :root[data-theme="dark"] .opt.wrong .key { color: #0e1116; }
 :root[data-theme="dark"] .btn-ink .ic, :root[data-theme="dark"] .chip.on .n { color: inherit; }
 :root[data-theme="dark"] .cta-band .btn-primary { color: #121826; }
+
+/* ---------- learning-area visual demos ---------- */
+.demo-host { margin: 18px 0 6px; }
+.demo { background: var(--bg); border: 1px solid var(--line); border-radius: var(--r); padding: 16px 16px 14px; }
+:root[data-theme="dark"] .demo { background: var(--bg-2); }
+.demo-title { font-weight: 700; font-size: .96rem; margin-bottom: 10px; }
+.demo-legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: .84rem; color: var(--muted); margin-bottom: 8px; }
+.demo-legend span { display: inline-flex; align-items: center; gap: 7px; }
+.demo-legend i { width: 18px; height: 4px; border-radius: 2px; display: inline-block; }
+.demo-legend .sw-ac { background: var(--primary); }
+.demo-legend .sw-dc { background: var(--t4); }
+.demo-stage { width: 100%; overflow: hidden; border-radius: 10px; }
+.demo-canvas { display: block; width: 100%; }
+.demo-controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+.demo-note { font-size: .86rem; color: var(--muted); margin-top: 10px; line-height: 1.5; }
+.demo-controls .demo-note { margin-top: 0; }
