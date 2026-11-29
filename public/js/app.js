@@ -922,17 +922,81 @@
   }
 
   // ------------------------------------------------------------------ learning area
-  function learnHome() {
+  // Flat index of every module's notes, built once, for the Learn search box
+  let learnIndex = null;
+  function buildLearnIndex() {
+    if (learnIndex) return learnIndex;
+    learnIndex = [];
+    for (const u of QB.UNITS) {
+      const L = LEARN.units[u.learn || u.id];
+      if (!L) continue;
+      for (const x of L.sections) {
+        const text = [x.title, x.intro, ...(x.points || []), x.watch || ""].join(" · ");
+        learnIndex.push({ unit: u, sec: x, hay: (u.code + " " + u.name + " " + text).toLowerCase(), text });
+      }
+    }
+    return learnIndex;
+  }
+  function learnSearch(q) {
+    const terms = q.toLowerCase().split(/\s+/).filter(Boolean);
+    if (!terms.length) return [];
+    return buildLearnIndex()
+      .map((e) => ({ e, score: terms.reduce((s, t) => s + (e.e?.sec.title.toLowerCase().includes(t) ? 3 : 0) + (e.hay.includes(t) ? 1 : 0), 0), all: terms.every((t) => e.hay.includes(t)) }))
+      .filter((r) => r.all)
+      .sort((a, b) => b.score - a.score)
+      .slice(0, 40)
+      .map((r) => r.e);
+  }
+  function snippet(text, q) {
+    const terms = q.toLowerCase().split(/\s+/).filter(Boolean);
+    const low = text.toLowerCase();
+    let at = -1;
+    for (const t of terms) { const i = low.indexOf(t); if (i >= 0 && (at < 0 || i < at)) at = i; }
+    let s = text, start = 0;
+    if (at > 40) { start = at - 30; s = "…" + text.slice(start); }
+    if (s.length > 160) s = s.slice(0, 160) + "…";
+    // bold the matched terms
+    return esc(s).replace(new RegExp("(" + terms.map((t) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|") + ")", "gi"), "<mark>$1</mark>");
+  }
+
+  function learnHome(query) {
+    const q = query || "";
     view(`<div class="page"><div class="wrap">
       <div class="page-head"><div><h1>Learn</h1><p class="muted">Short, plain-English notes for every module. Read one, then practise it straight away.</p></div>
         <a class="btn btn-ghost" href="${LEARN.course}" target="_blank" rel="noopener">${icon("book", 18)}Full course on LearningHive</a></div>
-      ${mustBanner()}
-      <div class="learn-grid">${QB.UNITS.map((u) => {
-        const L = LEARN.units[u.learn || u.id];
-        return `<a class="learn-unit ${u.tone}" href="#/learn/${u.id}"><span class="unit-ic">${icon(u.icon, 22)}</span>
-          <div><p class="unit-code">${esc(u.code)}</p><h4>${esc(u.name)}</h4><small>${L.sections.length} modules</small></div>${icon("chevron", 18, "rail-go")}</a>`;
-      }).join("")}</div>
+      <div class="learn-search"><span class="ls-ic">${icon("target", 18)}</span>
+        <input id="learnQ" type="search" placeholder="Search the notes — a topic, a rule, a word…" autocomplete="off" value="${esc(q)}">
+        <button class="ls-clear" id="learnClear" aria-label="Clear search" ${q ? "" : "hidden"}>${icon("x", 16)}</button></div>
+      <div id="learnResults"></div>
+      <div id="learnGrid">
+        ${mustBanner()}
+        <div class="learn-grid">${QB.UNITS.map((u) => {
+          const L = LEARN.units[u.learn || u.id];
+          return `<a class="learn-unit ${u.tone}" href="#/learn/${u.id}"><span class="unit-ic">${icon(u.icon, 22)}</span>
+            <div><p class="unit-code">${esc(u.code)}</p><h4>${esc(u.name)}</h4><small>${L.sections.length} modules</small></div>${icon("chevron", 18, "rail-go")}</a>`;
+        }).join("")}</div>
+      </div>
     </div></div>`);
+    const input = $("#learnQ"), results = $("#learnResults"), grid = $("#learnGrid"), clear = $("#learnClear");
+    function run() {
+      const val = input.value.trim();
+      clear.hidden = !val;
+      if (!val) { results.innerHTML = ""; grid.hidden = false; return; }
+      grid.hidden = true;
+      const hits = learnSearch(val);
+      results.innerHTML = hits.length
+        ? `<p class="ls-count">${hits.length} result${hits.length === 1 ? "" : "s"}</p>` + hits.map((e) =>
+            `<a class="ls-hit ${e.unit.tone}" href="#/learn/${e.unit.id}?s=${e.sec.id}"><span class="unit-ic sm">${icon(e.unit.icon, 16)}</span>
+              <span class="grow"><b>${esc(e.sec.title)}</b><small class="ls-unit">${esc(e.unit.code)} · ${esc(e.unit.name)}</small><small class="ls-snip">${snippet(e.text, val)}</small></span>${icon("chevron", 16, "rail-go")}</a>`).join("")
+        : `<div class="empty ls-empty">${icon("target", 36)}<h3>Nothing found for “${esc(val)}”</h3><p>Try a different word, or browse the units below.</p></div>`;
+      if (!hits.length) grid.hidden = false;
+    }
+    if (input) {
+      input.addEventListener("input", run);
+      clear.addEventListener("click", () => { input.value = ""; input.focus(); run(); });
+      if (q) run();
+      else input.focus();
+    }
   }
 
   function learnUnit(id, focus) {
