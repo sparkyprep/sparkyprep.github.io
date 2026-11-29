@@ -335,7 +335,6 @@
     const m = Math.round(mastery(u.id) * 100);
     const seen = P.answered > 0;
     return `<a class="unit ${u.tone}" href="#/unit/${u.id}">
-      ${u.partial ? `<span class="tag amber">More soon</span>` : ""}
       <span class="unit-ic">${icon(u.icon, 22)}</span>
       <div><p class="unit-code">${esc(u.code)}</p><h4>${esc(u.name)}</h4></div>
       ${seen ? `<div class="bar thin"><i data-w="${m}"></i></div>` : ""}
@@ -425,7 +424,6 @@
         <div class="head-actions"><a class="btn btn-ghost btn-lg" href="#/learn/${id}">${icon("book", 18)}Read the notes</a>
         <a class="btn btn-primary btn-lg" href="#/practice?mode=unit&unit=${id}">Practise this unit ${icon("arrow", 18)}</a></div>
       </div>
-      ${u.partial ? `<div class="card notice">${icon("alert", 18)}<p>Decommissioning and commissioning (modules 3A and 3B) aren't covered yet. They'll be added once you've done them in class.</p></div>` : ""}
       <div class="split">
         <div class="card">
           <div class="card-head"><h3>Topics</h3><span class="muted">${qs.length} questions</span></div>
@@ -954,6 +952,7 @@
             <h2>${esc(x.title)}</h2>
             <p class="lesson-intro">${esc(x.intro)}</p>
             ${x.points.length ? `<ul class="lesson-points">${x.points.map((p) => `<li>${esc(p)}</li>`).join("")}</ul>` : ""}
+            ${x.visual && window.Visuals && Visuals.has(x.visual) ? `<div class="demo-host" data-demo="${esc(x.visual)}"></div>` : ""}
             ${x.watch ? `<p class="lesson-watch">${icon("alert", 16)}<span><b>Watch out:</b> ${esc(x.watch)}</span></p>` : ""}
             <div class="lesson-foot">
               ${qs.length ? `<a class="btn btn-ink btn-sm" href="#/practice?mode=unit&unit=${u.id}&topic=${encodeURIComponent([...new Set(qs.map((q) => q.topic))].join("|"))}">Practise this (${qs.length})</a>` : ""}
@@ -966,6 +965,7 @@
       const el = $("#sec-" + focus);
       if (el) { el.classList.add("focus"); setTimeout(() => el.scrollIntoView({ behavior: "smooth", block: "start" }), 50); }
     }
+    if (window.Visuals) Visuals.mount($("#main"));
   }
 
   function progressPage() {
@@ -1076,6 +1076,7 @@
       el.setAttribute("aria-label", `Switch to ${next === "dark" ? "light" : "dark"} mode`);
       $('meta[name="theme-color"]').setAttribute("content", next === "dark" ? "#0e1116" : "#121826");
       setTimeout(() => root.classList.remove("theme-anim"), 400);
+      if (window.Visuals) Visuals.mount($("#main"));
     }
     else if (a === "tab") go("#/" + el.dataset.to);
     else if (a === "goal") { P.goal = +el.dataset.n; save(); accountPage(); toast("Daily goal updated"); }
@@ -1096,6 +1097,7 @@
     const [path, qs] = (location.hash.slice(1) || "/").split("?");
     const params = new URLSearchParams(qs || "");
     if (!path.startsWith("/practice")) S = null;
+    if (window.Visuals) Visuals.unmount();
     renderChrome();
     const seg = path.split("/").filter(Boolean);
     if (!seg.length) return user || P.answered ? dashboard() : landing();
