@@ -174,7 +174,7 @@
   // ------------------------------------------------------------------ chrome (nav, footer, toast)
   function navLinks() {
     if (!user && !P.answered && !STATIC) return [["#/", "Home", "bolt"], ["#/learn", "Learn", "book"], ["#/maths", "Maths trainer", "calc"], ["#/units", "Practise", "target"], ["#/resources", "Resources", "layers"]];
-    return [["#/", "Dashboard", "chart"], ["#/learn", "Learn", "book"], ["#/units", "Practise", "target"], ["#/maths", "Maths", "calc"], ["#/exam", "Mock exam", "clock"], ["#/progress", "Progress", "trophy"], ["#/resources", "Resources", "layers"]];
+    return [["#/", "Dashboard", "chart"], ["#/learn", "Learn", "book"], ["#/units", "Practise", "target"], ["#/maths", "Maths", "calc"], ["#/exam", "Mock exam", "clock"], ["#/review", "Exam review", "review"], ["#/progress", "Progress", "trophy"], ["#/resources", "Resources", "layers"]];
   }
   function renderChrome() {
     $("#logo").innerHTML = logoMark(30);
@@ -827,6 +827,37 @@
     </div></div>`);
   }
 
+  // ------------------------------------------------------------------ exam review (taught weak spots)
+  function reviewPage(params) {
+    const groups = window.REVIEW || [];
+    const open = params && params.get("g");
+    const count = groups.reduce((n, g) => n + g.cards.length, 0);
+    view(`<div class="page"><div class="wrap narrow">
+      <div class="page-head"><div><h1>Exam review</h1>
+        <p class="muted">The exact things you got wrong in your three mock papers, turned into plain-English rules. ${count} points across ${groups.length} topics, worst-hit first.</p></div></div>
+
+      <div class="rv-jump">${groups.map((g) => `<a class="rv-chip ${g.tone}" href="#/review?g=${g.id}">${icon(g.icon, 15)}${esc(g.title)}</a>`).join("")}</div>
+
+      ${groups.map((g) => `
+      <section class="rv-group ${g.tone}" id="g-${g.id}">
+        <div class="rv-head"><span class="rv-ic">${icon(g.icon, 20)}</span><div><h2>${esc(g.title)}</h2><p>${esc(g.note)}</p></div><span class="rv-count">${g.cards.length}</span></div>
+        <div class="rv-cards">
+          ${g.cards.map((c) => `<article class="rv-card">
+            <p class="rv-q">${icon("review", 15)}${esc(c.q)}</p>
+            <p class="rv-a"><span class="rv-tag">Answer</span>${esc(c.a)}</p>
+            <p class="rv-why">${esc(c.why)}</p>
+            ${c.tip ? `<p class="rv-tip">${icon("alert", 14)}${esc(c.tip)}</p>` : ""}
+          </article>`).join("")}
+        </div>
+      </section>`).join("")}
+
+      <div class="card rv-foot"><div class="empty">${icon("target", 32)}<h3>Now go prove it</h3>
+        <p>These exact questions are in the bank. Run a mock exam or a practice set and watch these clear.</p>
+        <div class="rv-foot-btns"><a class="btn btn-ink" href="#/practice?mode=exam">Mock exam</a><a class="btn btn-quiet" href="#/units">Practise by unit</a></div></div></div>
+    </div></div>`);
+    if (open) { const el = document.getElementById("g-" + open); if (el) el.scrollIntoView({ behavior: "smooth", block: "start" }); }
+  }
+
   // ------------------------------------------------------------------ weak spots
   // Needs enough answers to be meaningful, then targets the topics with the lowest accuracy.
   const WEAK_MIN = 80;
@@ -1175,6 +1206,7 @@
       case "resources": return resourcesPage();
       case "learn": return seg[1] ? learnUnit(seg[1], params.get("s")) : learnHome();
       case "mistakes": return mistakesPage();
+      case "review": return reviewPage(params);
       case "progress": return progressPage();
       case "account": return STATIC ? go("#/") : accountPage();
       case "login": return STATIC ? go("#/") : authPage("login");

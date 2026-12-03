@@ -637,3 +637,30 @@ a.unit:hover { border-color: var(--line-2); transform: translateY(-2px); box-sha
 .ls-snip { color: var(--muted); font-size: .86rem; line-height: 1.45; }
 .ls-snip mark { background: var(--amber-soft); color: var(--amber-ink); padding: 0 2px; border-radius: 3px; }
 .ls-empty { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); }
+
+/* -------------------------------------------------- exam review */
+.rv-jump { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 26px; }
+.rv-chip { display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 999px; font-size: .86rem; font-weight: 600;
+  background: var(--tone-s); color: var(--tone); border: 1px solid transparent; transition: border-color .15s var(--ease), transform .15s var(--ease); }
+.rv-chip:hover { border-color: var(--tone); transform: translateY(-1px); }
+.rv-chip svg { color: var(--tone); }
+.rv-group { margin: 0 0 30px; scroll-margin-top: 80px; }
+.rv-head { display: flex; align-items: flex-start; gap: 14px; padding: 0 4px 14px; border-bottom: 2px solid var(--tone-s); margin-bottom: 16px; }
+.rv-ic { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; flex: none; background: var(--tone-s); color: var(--tone); }
+.rv-head > div { flex: 1 1 auto; min-width: 0; }
+.rv-head h2 { font-size: 1.18rem; margin: 0 0 2px; }
+.rv-head p { color: var(--muted); font-size: .9rem; line-height: 1.4; margin: 0; }
+.rv-count { flex: none; font-weight: 700; font-size: .8rem; color: var(--tone); background: var(--tone-s); padding: 3px 10px; border-radius: 999px; }
+.rv-cards { display: grid; gap: 12px; }
+.rv-card { background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--tone); border-radius: var(--r-lg); padding: 16px 18px; box-shadow: var(--shadow); }
+.rv-q { display: flex; gap: 8px; align-items: flex-start; font-weight: 700; font-size: 1rem; line-height: 1.4; margin: 0 0 10px; }
+.rv-q svg { color: var(--tone); flex: none; margin-top: 3px; }
+.rv-a { font-weight: 600; margin: 0 0 8px; line-height: 1.45; }
+.rv-tag { display: inline-block; font-size: .68rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--tone);
+  background: var(--tone-s); padding: 2px 8px; border-radius: 6px; margin-right: 8px; vertical-align: 1px; }
+.rv-why { color: var(--muted); font-size: .92rem; line-height: 1.5; margin: 0; }
+.rv-tip { display: flex; gap: 7px; align-items: flex-start; margin: 10px 0 0; padding: 9px 11px; border-radius: 10px;
+  background: var(--amber-soft); color: var(--amber-ink); font-size: .86rem; font-weight: 600; line-height: 1.4; }
+.rv-tip svg { flex: none; margin-top: 2px; }
+.rv-foot { margin-top: 6px; }
+.rv-foot-btns { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 6px; }
